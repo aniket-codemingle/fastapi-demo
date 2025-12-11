@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordBearer
 from app.db.session import SessionLocal
@@ -14,7 +14,10 @@ def get_db():
     finally:
         db.close()
 
-def get_current_admin(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> Admin:
+def get_current_admin(authorization: str = Header(None), db: Session = Depends(get_db)) -> Admin:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    token = authorization.split(" ")[1]
     try:
         payload = decode_access_token(token)
         admin_id = int(payload.get("id"))

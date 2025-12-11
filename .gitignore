@@ -1,3 +1,7 @@
 .env
 venv/
+**/__pycache__/
 deploy.txt
+frontend/node_modules
+frontend/package-lock.json
+frontend/README.md
